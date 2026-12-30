@@ -170,6 +170,20 @@ Trois questions sur mon sujet, posées à `assistant-sousse:v2`. L'onglet était
 
 Modifications 8.1 à 8.4 : couleur principale `#0f766e`, bandeau avec sous-titre, bulles, message d'accueil. Modifications personnelles (8.6) : trois exemples de questions cliquables, police, pied de page avec mon nom et celui de mon assistant, mise en page adaptée aux téléphones.
 
+### Version finale de l'interface (8.6)
+
+Commit `0767d93`. J'ai ensuite remplacé la mise en page par une affiche animée de Sousse vue de la mer, sans toucher aux six identifiants ni au contenu des modifications 8.1 à 8.4 : couleur principale, bandeau et sous-titre, bulles, message d'accueil.
+
+- **Le phare montre l'état du modèle** : éteint si le modèle est absent, allumé s'il est prêt, en rotation pendant une réponse. Sa couleur change lors d'une bascule entre v1 et v2, et un message l'annonce dans la discussion.
+- **La lumière** suit la hauteur réelle du soleil à Sousse ; un clic sur l'heure montre l'aube, midi, le coucher du soleil ou la nuit.
+- **À l'usage** : bouton « Arrêter », « Nouvelle discussion », exemples de questions adaptés au modèle, question conservée en cas d'erreur, sources dépliables.
+
+Le décor est dessiné en code dans `app/static/scene.js` (canevas 2D et WebGL2), sans image ni bibliothèque. Les deux polices, sous licence libre OFL, sont dans `app/static/polices/`. Une ligne de `main.py` sert ces fichiers, et le test `test_fichiers_de_la_page` vérifie qu'ils sont bien livrés.
+
+![Interface finale, de jour](rendu/captures/partie-8-finale-jour.jpg)
+
+![Interface finale, au coucher du soleil](rendu/captures/partie-8-finale-coucher.jpg)
+
 ### Le test en échec (8.5)
 
 Commit `b704908` : le nouveau titre ne contient plus « LLM Lab », donc `test_page_accueil` échoue et `deploy` est ignoré. Le commit `2067cdc` met le test à jour et le pipeline repasse au vert.

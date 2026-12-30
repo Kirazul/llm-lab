@@ -150,6 +150,7 @@ function occupe(controleur) {
   enCours = controleur;
   bouton.textContent = controleur ? 'Arrêter' : 'Envoyer';
   bouton.classList.toggle('arret', !!controleur);
+  bouton.formNoValidate = !!controleur;                  // « Arrêter » marche même si le champ est vide
   fil.setAttribute('aria-busy', !!controleur);
   scene?.travail(!!controleur);
 }
