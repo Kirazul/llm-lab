@@ -13,7 +13,8 @@ trap 'rm -f "$FICHIER"' EXIT                  # en cas d'échec, ne pas laisser 
 ollama() { (cd "$LLM_DIR" && docker compose exec -T ollama ollama "$@"); }
 
 echo "== Modèle demandé : $NOM"
-if ollama list | grep -q "^$NOM "; then
+# Pas de « grep -q » : il ferme le tube dès la première ligne trouvée, et pipefail prend alors le modèle pour absent
+if ollama list | grep "^$NOM " > /dev/null; then
   echo "Déjà présent dans Ollama : rien à télécharger"
 else
   echo "== 1/3 Téléchargement depuis le registre : $MODEL_S3"
