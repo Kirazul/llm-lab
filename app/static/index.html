@@ -3,134 +3,229 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f766e">
 <title>Assistant de Mohamed Aziz</title>
-<link rel="preload" href="/static/polices/rakkas.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
 <style>
-  :root { --accent: #0f766e; --chaux: #fbfaf5; --encre: #12303a; --large: #08333c; --corail: #a63d2f; --ciel-ouvert: 44; --ciel-discussion: 16; --colonne: 760px; }
-  @font-face { font-family: Rakkas; src: url(/static/polices/rakkas.woff2) format("woff2"); font-display: swap; }
+  :root { --accent: #0f766e; --fond: #ffffff; --panneau: #f4f7f6; --texte: #17211f; --discret: #5b6b68; --bord: #dde5e3; --survol: #e6edeb; --alerte: #b42318; --marque: var(--accent); color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --fond: #1a1f1e; --panneau: #131716; --texte: #e9efed; --discret: #9fb0ac; --bord: #333c3a; --survol: #252c2a; --alerte: #ff9c8f; --marque: #2dbdaf; } }
   @font-face { font-family: "Readex Pro"; src: url(/static/polices/readex-pro.woff2) format("woff2"); font-weight: 160 700; font-display: swap; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 300 16px/1.6 "Readex Pro", "Trebuchet MS", sans-serif; color: #fff; background: var(--large); display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+  body { margin: 0; font: 350 16px/1.65 "Readex Pro", system-ui, sans-serif; color: var(--texte); background: var(--fond); display: flex; height: 100vh; height: 100dvh; overflow: hidden; }
   button, input, textarea { font: inherit; color: inherit; }
-  button { cursor: pointer; border: 0; background: none; }
-  :focus-visible { outline: 3px solid #ffc861; outline-offset: 2px; }
+  button { border: 0; background: none; cursor: pointer; padding: 0; }
+  svg { display: block; flex: none; }
+  .logo { fill: var(--marque); }
+  .trait { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  :focus-visible { outline: 2px solid var(--marque); outline-offset: 2px; }
 
-  #decor { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
-  /* La place du ciel : son bord bas est l'horizon du décor. Il monte quand la discussion commence. */
-  #ciel { flex: none; margin-top: calc(-1 * var(--bandeau, 60px)); height: calc(var(--bandeau, 60px) + var(--ciel-ouvert) * 1vh); pointer-events: none; transition: height 1.5s cubic-bezier(.65, 0, .2, 1); }
-  .discussion #ciel { height: calc(var(--bandeau, 60px) + var(--ciel-discussion) * 1vh); }
+  /* Panneau de gauche : la marque et les discussions */
+  #panneau { flex: none; width: 268px; display: flex; flex-direction: column; background: var(--panneau); border-right: 1px solid var(--bord); padding: 16px 12px; }
+  .marque { display: flex; align-items: center; gap: 11px; padding: 2px 8px 18px; }
+  h1 { font-size: 16px; font-weight: 600; line-height: 1.25; margin: 0; }
+  h1 small { display: block; font-size: 13px; font-weight: 350; color: var(--discret); }
+  #nouvelle { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--bord); background: var(--fond); font-size: 14px; font-weight: 450; }
+  #nouvelle:hover { background: var(--survol); }
+  #discussions { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 16px 0 0; padding: 0; font-size: 14px; }
+  #discussions li { display: flex; align-items: center; border-radius: 10px; }
+  #discussions li:hover, #discussions li:focus-within { background: var(--survol); }
+  #discussions li.active { background: var(--survol); font-weight: 500; }
+  #discussions .ouvrir { flex: 1; min-width: 0; padding: 8px 11px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #discussions .supprimer { padding: 8px 10px; color: var(--discret); opacity: 0; }
+  #discussions li:hover .supprimer, #discussions .supprimer:focus-visible { opacity: 1; }
+  #discussions .supprimer:hover { color: var(--alerte); }
+  .auteur { padding: 12px 8px 0; font-size: 13px; color: var(--discret); }
 
-  header { position: relative; z-index: 1; flex: none; background: var(--accent); display: flex; align-items: center; gap: 6px 20px; padding: 9px 20px; flex-wrap: wrap; }
-  header h1 { font: 400 25px/1.1 Rakkas, serif; margin: 0; flex: 1; white-space: nowrap; }
-  header h1 small { font: 300 14px "Readex Pro", sans-serif; margin-left: 8px; }
-  #etat, #lumiere { font-size: 13px; }
-  #etat::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; border: 2px solid #fff; }
-  #etat.pret::before { background: var(--feu, #ffc861); border-color: var(--feu, #ffc861); }
-  #lumiere { padding: 7px 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-  #lumiere:hover { text-decoration-thickness: 2px; }
-  #code { width: 148px; padding: 7px 12px; border: 0; border-radius: 6px; background: #fff; color: var(--encre); font-size: 14px; }
-  #code::placeholder, #question::placeholder { color: #56707a; opacity: 1; }
-  #code[aria-invalid=true] { box-shadow: 0 0 0 3px #ffb199; }
+  /* Zone principale */
+  #principal { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  header { flex: none; display: flex; align-items: center; gap: 14px; padding: 12px 20px; }
+  #menu { display: none; padding: 6px; border-radius: 8px; }
+  #etat { flex: 1; min-width: 0; font-size: 13px; line-height: 1.4; color: var(--discret); }
+  #etat::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; background: var(--alerte); }
+  #etat.pret::before { background: var(--marque); }
+  #code { width: 160px; padding: 7px 13px; border: 1px solid var(--bord); border-radius: 10px; background: var(--fond); font-size: 14px; }
+  #code::placeholder, #question::placeholder { color: var(--discret); opacity: 1; }
+  #code[aria-invalid=true] { border-color: var(--alerte); box-shadow: 0 0 0 1px var(--alerte); }
 
-  main { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 22px max(20px, calc((100% - var(--colonne)) / 2)) 12px; scrollbar-width: thin; scrollbar-color: #ffffff70 transparent; -webkit-mask: linear-gradient(transparent, #000 20px); mask: linear-gradient(transparent, #000 20px); }
-  .msg { width: fit-content; max-width: 88%; padding: 12px 18px; border-radius: 20px; margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .user { background: var(--accent); color: #fff; margin: 18px 0 14px auto; border-bottom-right-radius: 4px; }
-  .assistant { background: var(--chaux); color: var(--encre); border-bottom-left-radius: 4px; }
-  .echec { background: #ffe4da; color: #6d1f12; }
-  .attente { color: #3f5c66; }
-  .mesure { font-size: 13px; margin: 0 0 8px 18px; text-shadow: 0 0 6px var(--large); }
-  .bascule { font-size: 14px; text-align: center; margin: 20px 0; text-shadow: 0 0 6px var(--large); }
-  .sources { font-size: 13px; margin: 0 0 14px 18px; }
-  .sources summary { cursor: pointer; width: fit-content; }
-  .sources p { margin: 8px 0; padding: 10px 14px; background: #062a33d9; border-radius: 8px; }
+  main { flex: 1; min-height: 0; overflow-y: auto; padding: 16px max(20px, calc((100% - 740px) / 2)) 24px; scrollbar-width: thin; }
+  .ligne { display: flex; gap: 14px; margin: 0 0 26px; }
+  .ligne > .logo { margin-top: 1px; }
+  .corps { flex: 1; min-width: 0; }
+  .msg { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .user { justify-content: flex-end; }
+  .user .msg { background: var(--accent); color: #fff; padding: 10px 17px; border-radius: 20px; border-bottom-right-radius: 5px; max-width: 80%; }
+  .echec .msg { color: var(--alerte); }
+  .attente .msg { color: var(--discret); }
+  .attente > .logo { animation: respire 1.6s ease-in-out infinite; }
+  @keyframes respire { 50% { opacity: .35; } }
+  .mesure, .sources { font-size: 13px; color: var(--discret); margin-top: 6px; }
+  .sources summary { cursor: pointer; }
+  .sources p { margin: 8px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--panneau); color: var(--texte); }
+  .bascule { text-align: center; font-size: 13px; color: var(--discret); margin: 0 0 26px; }
 
-  #exemples, form, footer { flex: none; width: 100%; max-width: calc(var(--colonne) + 40px); margin: 0 auto; padding: 0 20px; }
-  #exemples { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 14px; }
-  #exemples button { font-size: 14px; text-align: left; padding: 7px 14px; border-radius: 8px; background: #06303ab8; box-shadow: inset 0 0 0 1px #ffffff59; }
-  #exemples button:hover { background: var(--accent); box-shadow: inset 0 0 0 1px #fff; }
-  .discussion #exemples { display: none; }
-  #saisie > div { display: flex; align-items: flex-end; gap: 8px; padding: 7px; background: var(--chaux); border-radius: 14px; }
-  #saisie > div:focus-within { box-shadow: 0 0 0 3px #ffc861; }
-  textarea { flex: 1; min-width: 0; resize: none; height: 46px; max-height: 150px; padding: 10px 12px; border: 0; background: none; color: var(--encre); outline: none; }
-  #envoyer { height: 46px; min-width: 104px; padding: 0 20px; border-radius: 9px; background: var(--accent); color: #fff; font-weight: 500; }
+  #accueil { display: none; text-align: center; padding: 0 20px 26px; }
+  #accueil .logo { margin: 0 auto 18px; }
+  #accueil h2 { font-size: clamp(23px, 3.4vw, 30px); font-weight: 500; line-height: 1.25; letter-spacing: -.01em; margin: 0 0 10px; text-wrap: balance; }
+  #accueil p { max-width: 640px; margin: 0 auto; color: var(--discret); font-size: 15px; }
+
+  .bas { flex: none; width: 100%; max-width: 780px; margin: 0 auto; padding: 0 20px 12px; }
+  #saisie { display: flex; align-items: flex-end; gap: 8px; padding: 7px 7px 7px 10px; border: 1px solid var(--bord); border-radius: 26px; background: var(--fond); box-shadow: 0 2px 10px #0f3a3514; }
+  #saisie:focus-within { border-color: var(--marque); }
+  textarea { flex: 1; min-width: 0; resize: none; height: 42px; max-height: 180px; padding: 8px 10px; line-height: 26px; border: 0; background: none; outline: none; }
+  #envoyer { width: 40px; height: 40px; margin-bottom: 1px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; }
   #envoyer:hover { background: #0b5f59; }
-  #envoyer.arret { background: var(--corail); }
-  #envoyer.arret:hover { background: #8a2f23; }
-  footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; font-size: 12px; padding: 9px 20px 11px; }
-  #nouvelle { padding: 0; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; display: none; }
-  .discussion #nouvelle { display: block; }
+  #envoyer .stop, #envoyer.arret .fleche { display: none; }
+  #envoyer.arret .stop { display: block; }
+  #exemples { display: none; justify-content: center; gap: 8px; flex-wrap: wrap; padding-top: 16px; }
+  #exemples button { font-size: 13px; padding: 7px 13px; border: 1px solid var(--bord); border-radius: 18px; }
+  #exemples button:hover { background: var(--survol); }
+  footer { flex: none; text-align: center; font-size: 12px; line-height: 1.5; color: var(--discret); padding: 0 20px 12px; }
 
-  @media (max-width: 700px) {
-    :root { --ciel-ouvert: 36; --ciel-discussion: 16; }
-    header { padding: 8px 14px; } header h1 { font-size: 22px; } header h1 small { display: none; } #code { width: 126px; }
-    #etat { order: 3; flex: 1; } #lumiere { order: 4; padding: 2px 0; }
-    main { padding-left: 14px; padding-right: 14px; } #exemples, form, footer { padding-left: 14px; padding-right: 14px; }
-    #envoyer { min-width: 0; padding: 0 16px; }
+  /* Tant qu'aucune question n'est posée, tout est centré. */
+  .vide #accueil { display: block; margin-top: auto; }
+  .vide main { display: none; }
+  .vide .bas { margin-bottom: auto; }
+  .vide #exemples { display: flex; }
+
+  #voile { display: none; }
+  @media (max-width: 760px) {
+    #panneau { position: fixed; inset: 0 auto 0 0; z-index: 2; width: min(300px, 84vw); visibility: hidden; transform: translateX(-100%); transition: transform .22s, visibility .22s; }
+    .menu-ouvert #panneau { visibility: visible; transform: none; }
+    .menu-ouvert #voile { display: block; position: fixed; inset: 0; z-index: 1; background: #0008; }
+    #discussions .supprimer { opacity: 1; }
+    #menu { display: block; } header { gap: 10px; padding: 10px 12px; } #etat { font-size: 12px; } #code { width: 124px; }
+    .bas { padding: 0 12px 8px; } main { padding-left: 16px; padding-right: 16px; } .user .msg { max-width: 88%; }
   }
-  @media (max-height: 640px) { :root { --ciel-ouvert: 34; } }
-  @media (prefers-reduced-motion: reduce) { #ciel { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
-<body>
-<canvas id="decor" aria-hidden="true"></canvas>
-<header>
-  <h1>Assistant Sousse <small>la ville et l'école</small></h1>
-  <span id="etat" role="status">connexion…</span>
-  <button id="lumiere" type="button" title="Changer l'heure du décor">Sousse, maintenant</button>
-  <input id="code" type="password" placeholder="Code d'accès" aria-label="Code d'accès" autocomplete="off">
-</header>
-<div id="ciel"></div>
-<main id="fil" role="log" aria-label="Discussion" tabindex="0"></main>
-<div id="exemples" aria-label="Exemples de questions"></div>
-<form id="saisie">
-  <div>
-    <textarea id="question" placeholder="Posez une question…" aria-label="Votre question" maxlength="4000" rows="1" required></textarea>
-    <button id="envoyer">Envoyer</button>
+<body class="vide">
+<!-- Le logo : la tour du ribat et la mer, sous une arche -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 64 64"><path fill-rule="evenodd" d="M32 4C16.5 4 6 15 6 30v24a6 6 0 0 0 6 6h40a6 6 0 0 0 6-6V30C58 15 47.5 4 32 4ZM15 46V33h4v3h4v-3h4V22h-1.5v-4H29v-1a3 3 0 0 1 6 0v1h3.5v4H37v11h4v3h4v-3h4v13H36v-5a4 4 0 0 0-8 0v5ZM14 50.5c3 0 3 2 6 2s3-2 6-2 3 2 6 2 3-2 6-2 3 2 6 2 3-2 6-2v3c-3 0-3 2-6 2s-3-2-6-2-3 2-6 2-3-2-6-2-3 2-6 2-3-2-6-2Z"/></symbol></svg>
+
+<aside id="panneau" aria-label="Discussions">
+  <div class="marque">
+    <svg class="logo" width="38" height="38" aria-hidden="true"><use href="#logo"/></svg>
+    <h1>Assistant Sousse <small>la ville et l'école</small></h1>
   </div>
-</form>
-<footer>
-  <span>Mohamed Aziz Mansour, assistant-sousse : modèle affiné sur la ville de Sousse. Les réponses peuvent contenir des erreurs.</span>
-  <button id="nouvelle" type="button">Nouvelle discussion</button>
-</footer>
-<script src="/static/scene.js"></script>
+  <button id="nouvelle" type="button">
+    <svg class="trait" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouvelle discussion
+  </button>
+  <ul id="discussions"></ul>
+  <div class="auteur">Mohamed Aziz Mansour</div>
+</aside>
+<div id="voile"></div>
+
+<div id="principal">
+  <header>
+    <button id="menu" type="button" aria-label="Ouvrir le menu" aria-controls="panneau">
+      <svg class="trait" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <span id="etat" role="status">connexion…</span>
+    <input id="code" type="password" placeholder="Code d'accès" aria-label="Code d'accès" autocomplete="off">
+  </header>
+  <section id="accueil">
+    <svg class="logo" width="68" height="68" aria-hidden="true"><use href="#logo"/></svg>
+    <h2 id="titre">Que voulez-vous savoir sur Sousse ?</h2>
+    <p>Bonjour ! Saisissez votre code d'accès en haut à droite, puis posez votre question.</p>
+  </section>
+  <main id="fil" role="log" aria-label="Discussion" tabindex="0"></main>
+  <div class="bas">
+    <form id="saisie">
+      <textarea id="question" placeholder="Posez une question…" aria-label="Votre question" maxlength="4000" rows="1" required></textarea>
+      <button id="envoyer" aria-label="Envoyer" title="Envoyer">
+        <svg class="trait fleche" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+        <svg class="stop" width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><rect width="14" height="14" rx="3"/></svg>
+      </button>
+    </form>
+    <div id="exemples" aria-label="Exemples de questions"></div>
+  </div>
+  <footer>assistant-sousse, modèle affiné sur la ville de Sousse. Les réponses peuvent contenir des erreurs.</footer>
+</div>
+
 <script>
 const $ = (id) => document.getElementById(id);
 const fil = $('fil'), form = $('saisie'), question = $('question'), bouton = $('envoyer'), code = $('code');
-let historique = [], enCours = null, modele = '';
+let enCours = null, modele = '';
 
-// Le décor est un plus : sans lui, la page fonctionne quand même.
-let scene = null;
-try { scene = Scene.creer($('decor'), $('ciel')); } catch (e) { console.error(e); }
-new ResizeObserver(([e]) => document.documentElement.style.setProperty('--bandeau', e.target.offsetHeight + 'px')).observe(document.querySelector('header'));
+/* ---------- Discussions, gardées dans ce navigateur (jamais le code d'accès) ---------- */
+const CLE = 'assistant-sousse.discussions';
+let discussions = [], courante = null;
+try { discussions = JSON.parse(localStorage.getItem(CLE)) || []; } catch {}
 
-function ajouter(classe, texte, balise = 'div') {
-  const suivre = fil.scrollHeight - fil.scrollTop - fil.clientHeight < 80;
-  const d = document.createElement(balise);
-  d.className = classe; d.textContent = texte;
-  fil.appendChild(d);
-  if (suivre) fil.scrollTop = fil.scrollHeight;
-  return d;
+function enregistrer() {
+  discussions = discussions.filter((d) => d.messages.length).slice(0, 30);
+  try { localStorage.setItem(CLE, JSON.stringify(discussions)); } catch {}
+  $('discussions').replaceChildren(...discussions.map((d) => {
+    const li = document.createElement('li'), ouvrir = document.createElement('button'), suppr = document.createElement('button');
+    li.classList.toggle('active', d === courante);
+    ouvrir.className = 'ouvrir'; ouvrir.type = 'button'; ouvrir.textContent = ouvrir.title = d.messages[0].content;
+    ouvrir.onclick = () => afficher(d);
+    suppr.className = 'supprimer'; suppr.type = 'button'; suppr.textContent = '✕'; suppr.setAttribute('aria-label', 'Supprimer : ' + d.messages[0].content);
+    suppr.onclick = () => {
+      if (!confirm('Supprimer cette discussion ?')) return;
+      d.supprimee = true; discussions = discussions.filter((x) => x !== d);
+      if (d === courante) afficher(null); else enregistrer();
+    };
+    li.append(ouvrir, suppr);
+    return li;
+  }));
 }
-const bulle = (role, texte) => ajouter('msg ' + role, texte);
 
-// Chaque modèle a ses exemples et la couleur de son phare.
-const PROFILS = {
-  ville: { feu: '#ffc861', exemples: ["Qu'est-ce que le ribat de Sousse ?", "Quand a lieu le carnaval d'Aoussou ?", "Qu'est-ce que la chichma ?"] },
-  ecole: { feu: '#8ff0ff', exemples: ["Où se trouve l'école ?", 'Quelles formations propose-t-elle ?', "Comment s'inscrire ?"] },
+function afficher(d) {
+  if (enCours) enCours.abort();
+  courante = d || { messages: [] };
+  occupe(null);
+  fil.replaceChildren();
+  document.body.classList.toggle('vide', !courante.messages.length);
+  document.body.classList.remove('menu-ouvert');
+  for (const m of courante.messages) completer(ligne(m.role, m.content), m);
+  fil.scrollTop = fil.scrollHeight;
+  enregistrer(); question.focus();
+}
+
+/* ---------- Affichage ---------- */
+function defiler(action) {                                // suit la réponse, sauf si on a remonté la page
+  const suivre = fil.scrollHeight - fil.scrollTop - fil.clientHeight < 80;
+  action();
+  if (suivre) fil.scrollTop = fil.scrollHeight;
+}
+function element(balise, classe, texte = '') {
+  const e = document.createElement(balise);
+  e.className = classe; e.textContent = texte;
+  return e;
+}
+function ligne(role, texte) {
+  const l = element('div', 'ligne ' + role), corps = element('div', 'corps');
+  if (role === 'user') l.append(element('div', 'msg', texte));
+  else {
+    l.innerHTML = '<svg class="logo" width="28" height="28" aria-hidden="true"><use href="#logo"/></svg>';
+    corps.append(element('div', 'msg', texte)); l.append(corps);
+  }
+  defiler(() => fil.append(l));
+  return l;
+}
+function completer(l, m) {                                // signature du modèle, durée et sources
+  const corps = l.querySelector('.corps');
+  if (m.mesure) corps.append(element('div', 'mesure', m.mesure));
+  if (m.sources?.length) {
+    const s = element('details', 'sources');
+    s.append(element('summary', '', 'Sources : ' + m.sources.map((p) => `[${p.numero}] ${p.theme} (${p.score.toFixed(2)})`).join(', ')),
+      ...m.sources.map((p) => element('p', '', `[${p.numero}] ${p.texte}`)));
+    corps.append(s);
+  }
+}
+
+const EXEMPLES = {
+  ville: ["Qu'est-ce que le ribat de Sousse ?", "Quand a lieu le carnaval d'Aoussou ?", "Qu'est-ce que la chichma ?"],
+  ecole: ["Où se trouve l'école ?", 'Quelles formations propose-t-elle ?', "Comment s'inscrire ?"],
 };
 function changerModele(nom) {
   if (nom === modele) return;
-  if (modele) ajouter('bascule', `Le modèle a changé : ${nom} répond maintenant.`);
+  if (modele && courante.messages.length) defiler(() => fil.append(element('div', 'bascule', `Le modèle a changé : ${nom} répond maintenant.`)));
   modele = nom;
-  const profil = nom.startsWith('assistant-sousse') ? PROFILS.ville : PROFILS.ecole;
-  document.documentElement.style.setProperty('--feu', profil.feu);
-  scene?.phare(false, profil.feu);
-  $('exemples').replaceChildren(...profil.exemples.map((t) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.textContent = t;
-    return b;
-  }));
+  const ville = nom.startsWith('assistant-sousse');
+  $('titre').textContent = ville ? 'Que voulez-vous savoir sur Sousse ?' : "Que voulez-vous savoir sur l'école ?";
+  $('exemples').replaceChildren(...EXEMPLES[ville ? 'ville' : 'ecole'].map((t) => { const b = element('button', '', t); b.type = 'button'; return b; }));
 }
 
 async function etat() {
@@ -143,48 +238,46 @@ async function etat() {
   } catch {}
   if ($('etat').textContent !== texte) $('etat').textContent = texte;
   $('etat').classList.toggle('pret', pret);
-  scene?.phare(pret);
 }
 
 function occupe(controleur) {
   enCours = controleur;
-  bouton.textContent = controleur ? 'Arrêter' : 'Envoyer';
   bouton.classList.toggle('arret', !!controleur);
+  bouton.title = controleur ? 'Arrêter' : 'Envoyer'; bouton.setAttribute('aria-label', bouton.title);
   bouton.formNoValidate = !!controleur;                  // « Arrêter » marche même si le champ est vide
   fil.setAttribute('aria-busy', !!controleur);
-  scene?.travail(!!controleur);
 }
-function ajuster() { question.style.height = '46px'; question.style.height = Math.min(question.scrollHeight, 150) + 'px'; }
+function ajuster() { question.style.height = '42px'; question.style.height = Math.min(question.scrollHeight, 180) + 'px'; }
 
+/* ---------- Envoi d'une question ---------- */
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (enCours) return enCours.abort();
   const texte = question.value.trim();
   if (!texte) return;
-  const discussion = historique, controleur = new AbortController();
+  const d = courante, controleur = new AbortController(), debut = performance.now();
   question.value = ''; ajuster();
-  document.body.classList.add('discussion');
-  discussion.push({ role: 'user', content: texte });
-  const demande = bulle('user', texte), sortie = bulle('assistant attente', 'Réponse en cours…');
+  d.messages.push({ role: 'user', content: texte });
+  document.body.classList.remove('vide');
+  fil.querySelectorAll('.echec').forEach((x) => x.remove());
+  const demande = ligne('user', texte), sortie = ligne('assistant attente', 'Réponse en cours…'), msg = sortie.querySelector('.msg');
   fil.scrollTop = fil.scrollHeight;
   occupe(controleur);
-  const debut = performance.now();
-  let reponse = '', signature = '', sources = [], arrete = false;
-  const chrono = setInterval(() => { if (!reponse) sortie.textContent = `Réponse en cours… ${Math.round((performance.now() - debut) / 1000)} s`; }, 1000);
+  let reponse = '', signature = '', sources = [], erreur = '';
+  const chrono = setInterval(() => { if (!reponse) msg.textContent = `Réponse en cours… ${Math.round((performance.now() - debut) / 1000)} s`; }, 1000);
   try {
     const r = await fetch('/api/chat', {
       method: 'POST', signal: controleur.signal,
       headers: { 'content-type': 'application/json', 'x-access-code': /^[\x20-\xff]*$/.test(code.value) ? code.value : 'invalide' },
-      body: JSON.stringify({ messages: discussion.slice(-20) }),
+      body: JSON.stringify({ messages: d.messages.slice(-20).map(({ role, content }) => ({ role, content })) }),
     });
-    code.toggleAttribute('aria-invalid', false);
     if (r.status === 401) {
       code.setAttribute('aria-invalid', 'true');
-      throw new Error(code.value ? "Code d'accès refusé. Corrigez-le en haut à droite, puis renvoyez votre question." : "Saisissez votre code d'accès en haut à droite, puis renvoyez votre question.");
+      throw new Error((code.value ? "Code d'accès refusé. Corrigez-le" : "Saisissez votre code d'accès") + ' en haut à droite, puis renvoyez votre question.');
     }
     if (!r.ok) {
       let detail = '';
-      try { const d = (await r.json()).detail; detail = typeof d === 'string' ? d : ''; } catch {}
+      try { const j = (await r.json()).detail; detail = typeof j === 'string' ? j : ''; } catch {}
       throw new Error('Échec : ' + (detail || 'erreur ' + r.status));
     }
     signature = r.headers.get('x-modele') || '';
@@ -194,38 +287,32 @@ form.addEventListener('submit', async (e) => {
       const { done, value } = await lecteur.read();
       if (done) break;
       reponse += decodeur.decode(value, { stream: true });
-      if (!reponse) continue;
-      const suivre = fil.scrollHeight - fil.scrollTop - fil.clientHeight < 80;
-      sortie.classList.remove('attente'); sortie.textContent = reponse;
-      if (suivre) fil.scrollTop = fil.scrollHeight;
-      scene?.impulsion();
+      if (reponse) defiler(() => { sortie.classList.remove('attente'); msg.textContent = reponse; });
     }
-    if (!reponse) throw new Error("Le modèle n'a rien répondu. Renvoyez votre question.");
+    if (!reponse) erreur = "Le modèle n'a rien répondu. Renvoyez votre question.";
   } catch (err) {
-    arrete = controleur.signal.aborted;
-    if (discussion === historique && !(arrete && reponse)) {
-      // Rien d'utilisable : la question revient dans le champ, prête à être renvoyée.
-      reponse = ''; discussion.pop(); demande.remove();
-      if (arrete) sortie.remove();
-      else { sortie.className = 'msg assistant echec'; sortie.textContent = err instanceof TypeError ? 'Le serveur ne répond pas. Vérifiez que le lab est démarré, puis renvoyez votre question.' : err.message; }
-      if (!question.value) { question.value = texte; ajuster(); }
-    }
+    erreur = err instanceof TypeError ? 'Le serveur ne répond pas. Vérifiez que le lab est démarré, puis renvoyez votre question.' : err.message;
   }
   clearInterval(chrono);
-  if (discussion !== historique) return;                 // une nouvelle discussion a commencé entre-temps
-  occupe(null);
-  if (reponse) {
-    discussion.push({ role: 'assistant', content: reponse.slice(0, 4000) });
-    const s = (performance.now() - debut) / 1000, nombre = (n, d) => n.toLocaleString('fr', { maximumFractionDigits: d });
-    ajouter('mesure', `${signature}${arrete ? ', réponse arrêtée' : ''} · ${nombre(s, 1)} s · ${nombre(reponse.length / s, 0)} caractères/s`);
-    if (sources.length) {
-      const src = ajouter('sources', '', 'details'), titre = document.createElement('summary');
-      titre.textContent = 'Sources : ' + sources.map((p) => `[${p.numero}] ${p.theme} (${p.score.toFixed(2)})`).join(', ');
-      src.append(titre, ...sources.map((p) => { const t = document.createElement('p'); t.textContent = `[${p.numero}] ${p.texte}`; return t; }));
-      fil.scrollTop = fil.scrollHeight;
+  const arrete = controleur.signal.aborted, visible = d === courante;
+  if (reponse) {                                         // réponse complète, ou gardée telle quelle si elle a été coupée
+    const s = (performance.now() - debut) / 1000, nombre = (n, k) => n.toLocaleString('fr', { maximumFractionDigits: k });
+    const m = { role: 'assistant', content: reponse.slice(0, 4000), sources,
+      mesure: `${signature} · ${nombre(s, 1)} s · ${nombre(reponse.length / s, 0)} caractères/s` + (arrete ? ' · réponse arrêtée' : erreur ? ' · réponse interrompue' : '') };
+    d.messages.push(m);
+    if (visible) defiler(() => completer(sortie, m));
+  } else {                                               // rien d'utilisable : la question revient dans le champ
+    d.messages.pop();
+    if (visible) {
+      demande.remove();
+      if (!question.value) { question.value = texte; ajuster(); }
+      if (arrete) sortie.remove(); else { sortie.className = 'ligne assistant echec'; msg.textContent = erreur; }
+      if (arrete && !d.messages.length) document.body.classList.add('vide');
     }
   }
-  (code.getAttribute('aria-invalid') ? code : question).focus();
+  if (d.messages.length && !d.supprimee) discussions = [d, ...discussions.filter((x) => x !== d)];
+  enregistrer();
+  if (visible) { occupe(null); (code.getAttribute('aria-invalid') ? code : question).focus(); }
 });
 
 $('exemples').addEventListener('click', (e) => {
@@ -239,27 +326,12 @@ question.addEventListener('keydown', (e) => {
 });
 code.addEventListener('input', () => code.removeAttribute('aria-invalid'));
 code.addEventListener('keydown', (e) => { if (e.key === 'Enter') { if (question.value.trim() && !enCours) form.requestSubmit(); else question.focus(); } });
+$('nouvelle').addEventListener('click', () => afficher(null));
+$('menu').addEventListener('click', () => { document.body.classList.add('menu-ouvert'); $('nouvelle').focus(); });
+$('voile').addEventListener('click', () => document.body.classList.remove('menu-ouvert'));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.body.classList.remove('menu-ouvert'); });
 
-$('nouvelle').addEventListener('click', () => {
-  const ancien = enCours;
-  historique = []; occupe(null); ancien?.abort();
-  fil.replaceChildren(); document.body.classList.remove('discussion');
-  accueillir(); question.focus();
-});
-
-// L'heure du décor : celle de Sousse, ou un moment choisi.
-const MOMENTS = [['', ''], ['aube', "Sousse à l'aube"], ['midi', 'Sousse à midi'], ['coucher', 'Sousse au coucher du soleil'], ['nuit', 'Sousse la nuit']];
-let moment = 0;
-function afficherHeure() {
-  $('lumiere').textContent = MOMENTS[moment][1] || 'Sousse, ' + new Intl.DateTimeFormat('fr', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Tunis' }).format(new Date());
-}
-$('lumiere').addEventListener('click', () => { moment = (moment + 1) % MOMENTS.length; scene?.lumiere(MOMENTS[moment][0]); afficherHeure(); });
-setInterval(afficherHeure, 15000);
-
-function accueillir() {
-  bulle('assistant', "Bonjour ! Je réponds à vos questions sur la ville de Sousse ou sur l'école, selon le modèle affiché en haut. Saisissez votre code d'accès en haut à droite, puis posez votre question.");
-}
-accueillir(); afficherHeure();
+afficher(null);
 etat(); setInterval(etat, 15000);
 </script>
 </body>

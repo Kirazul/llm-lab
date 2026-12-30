@@ -37,7 +37,7 @@ def test_page_accueil():
 def test_fichiers_de_la_page():
     page = client.get("/").text
     fichiers = set(re.findall(r"/static/[\w./-]+", page))
-    assert "/static/scene.js" in fichiers
+    assert "/static/logo.svg" in fichiers
     assert all(client.get(f).status_code == 200 for f in fichiers)
 
 

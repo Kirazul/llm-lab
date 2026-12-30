@@ -144,7 +144,7 @@ async def cycle_de_vie(_app):
 
 
 app = FastAPI(title="LLM Lab", lifespan=cycle_de_vie)
-app.mount("/static", StaticFiles(directory=os.path.join(ICI, "static")), name="static")      # décor et polices
+app.mount("/static", StaticFiles(directory=os.path.join(ICI, "static")), name="static")      # logo et police
 
 
 # ---------- Routes ----------
