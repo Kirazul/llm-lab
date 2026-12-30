@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 import httpx
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://ollama:11434")
@@ -143,6 +144,7 @@ async def cycle_de_vie(_app):
 
 
 app = FastAPI(title="LLM Lab", lifespan=cycle_de_vie)
+app.mount("/static", StaticFiles(directory=os.path.join(ICI, "static")), name="static")      # décor et polices
 
 
 # ---------- Routes ----------

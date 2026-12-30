@@ -1,5 +1,5 @@
 """Tests de l'API avec un faux serveur de modèle : ils tournent sans Ollama ni AWS."""
-import os, sys
+import os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "app"))
 os.environ["ACCESS_CODE"] = "secret"
 import main
@@ -32,6 +32,13 @@ def test_health():
 def test_page_accueil():
     r = client.get("/")
     assert r.status_code == 200 and "Assistant de" in r.text
+
+
+def test_fichiers_de_la_page():
+    page = client.get("/").text
+    fichiers = set(re.findall(r"/static/[\w./-]+", page))
+    assert "/static/scene.js" in fichiers
+    assert all(client.get(f).status_code == 200 for f in fichiers)
 
 
 def test_refuse_sans_code():
