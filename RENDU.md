@@ -172,17 +172,18 @@ Modifications 8.1 à 8.4 : couleur principale `#0f766e`, bandeau avec sous-titre
 
 ### Version finale de l'interface (8.6)
 
-Commit `0767d93`. J'ai ensuite remplacé la mise en page par une affiche animée de Sousse vue de la mer, sans toucher aux six identifiants ni au contenu des modifications 8.1 à 8.4 : couleur principale, bandeau et sous-titre, bulles, message d'accueil.
+Commit `18eed27`. Après les modifications 8.1 à 8.4 montrées ci-dessus, j'ai refait la mise en page dans le style des assistants actuels. Les six identifiants, la couleur principale `#0f766e`, le sous-titre et le message d'accueil sont conservés. Le bandeau coloré devient un panneau latéral neutre, et les réponses s'affichent sans bulle pour rester lisibles.
 
-- **Le phare montre l'état du modèle** : éteint si le modèle est absent, allumé s'il est prêt, en rotation pendant une réponse. Sa couleur change lors d'une bascule entre v1 et v2, et un message l'annonce dans la discussion.
-- **La lumière** suit la hauteur réelle du soleil à Sousse ; un clic sur l'heure montre l'aube, midi, le coucher du soleil ou la nuit.
-- **À l'usage** : bouton « Arrêter », « Nouvelle discussion », exemples de questions adaptés au modèle, question conservée en cas d'erreur, sources dépliables.
+- **Un logo original** (`app/static/logo.svg`) : le ribat, sa tour et la mer, sous une arche. Il sert aussi d'icône d'onglet.
+- **Un historique des discussions**, gardé dans le navigateur. Le code d'accès n'est jamais enregistré.
+- **Un mode sombre** automatique et une mise en page pour téléphone.
+- **À l'usage** : bouton d'arrêt, exemples de questions adaptés au modèle, message lors d'une bascule entre v1 et v2, question conservée en cas d'erreur, sources dépliables.
 
-Le décor est dessiné en code dans `app/static/scene.js` (canevas 2D et WebGL2), sans image ni bibliothèque. Les deux polices, sous licence libre OFL, sont dans `app/static/polices/`. Une ligne de `main.py` sert ces fichiers, et le test `test_fichiers_de_la_page` vérifie qu'ils sont bien livrés.
+`main.py` sert le logo et la police (Readex Pro, licence libre OFL), et le test `test_fichiers_de_la_page` vérifie qu'ils sont bien livrés. Captures prises sur mon PC, avec un faux modèle :
 
-![Interface finale, de jour](rendu/captures/partie-8-finale-jour.jpg)
+![Interface finale : accueil](rendu/captures/partie-8-finale-accueil.jpg)
 
-![Interface finale, au coucher du soleil](rendu/captures/partie-8-finale-coucher.jpg)
+![Interface finale : discussion](rendu/captures/partie-8-finale-discussion.jpg)
 
 ### Le test en échec (8.5)
 
